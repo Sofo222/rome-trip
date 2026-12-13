@@ -876,6 +876,15 @@ $("play").onclick = () => { if (VIEW === "2d") Map2D.play(); else setPlaying(!S.
 $("allDay").onclick = () => { if (VIEW === "2d") { Map2D.stop(); Map2D.fit(); } else { setPlaying(false); finale(); } };
 
 /* ---------------- 3D start (token) ---------------- */
+// remember which network requests failed (host + path only, never the query with the key)
+const failedReq = [];
+(function () {
+  const note = (st, u) => { try { const x = new URL(u, location.href); if (st >= 400 || st === 0) failedReq.push(st + " " + x.host + x.pathname.slice(0, 40)); } catch (e) {} };
+  const op = XMLHttpRequest.prototype.open, sd = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (m, u) { this.__u = u; return op.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function () { this.addEventListener("readystatechange", () => { if (this.readyState === 4) note(this.status, this.__u); }); return sd.apply(this, arguments); };
+  const f = window.fetch; if (f) window.fetch = function (u) { return f.apply(this, arguments).then((r) => { note(r.status, r.url || String(u && u.url || u)); return r; }); };
+})();
 // ask Cesium ion directly what it thinks of the token, and say it in plain words
 async function diagnoseToken(token) {
   if (!token) return "לא הודבק טוקן.";
@@ -909,7 +918,8 @@ async function start3D(token) {
     $("loading").hidden = true; $("gate").hidden = false;
     const raw = String((e && (e.message || e.statusCode)) || e || "");
     $("gateMsg").textContent = "בודק את הטוקן…";
-    diagnoseToken(token).then((why) => { $("gateMsg").textContent = why + (raw ? "  [" + raw.slice(0, 120) + "]" : ""); });
+    const fails = failedReq.slice(-3).join(" | ");
+    diagnoseToken(token).then((why) => { $("gateMsg").textContent = why + (raw ? "  [" + raw.slice(0, 120) + "]" : "") + (fails ? "  {" + fails + "}" : ""); });
     return false;
   }
   $("loading").hidden = true; $("mapbox").classList.add("ready3d");
