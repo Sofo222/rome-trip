@@ -876,6 +876,21 @@ $("play").onclick = () => { if (VIEW === "2d") Map2D.play(); else setPlaying(!S.
 $("allDay").onclick = () => { if (VIEW === "2d") { Map2D.stop(); Map2D.fit(); } else { setPlaying(false); finale(); } };
 
 /* ---------------- 3D start (token) ---------------- */
+// ask Cesium ion directly what it thinks of the token, and say it in plain words
+async function diagnoseToken(token) {
+  if (!token) return "לא הודבק טוקן.";
+  if (/^AIza/.test(token)) return "מפתח Google נדחה או שהתלת־ממד לא נטען. כדאי לבדוק שב־Google Cloud מופעל Map Tiles API, ושאם יש הגבלת אתרים היא כוללת " + location.origin + "/*";
+  if (!/^eyJ/.test(token)) return "זה לא נראה כמו טוקן של Cesium ion (טוקן תקין מתחיל ב־eyJ). אורך שהודבק: " + token.length + " תווים.";
+  try {
+    const r = await fetch("https://api.cesium.com/v1/assets/2275207/endpoint?access_token=" + encodeURIComponent(token));
+    let j = {}; try { j = await r.json(); } catch (x) {}
+    if (r.ok) return "הטוקן תקין וה־Google 3D Tiles זמינים, אבל התלת־ממד לא נטען במכשיר הזה (כנראה זיכרון או WebGL).";
+    const m = (j.code || "") + " " + (j.message || "");
+    if (r.status === 404) return "הטוקן תקין, אבל Google Photorealistic 3D Tiles לא נוסף לחשבון: ב־Cesium ion, Asset Depot, מחפשים Google Photorealistic 3D Tiles ולוחצים Add to my assets. (" + m.trim() + ")";
+    if (r.status === 401 || r.status === 403) return "Cesium ion דחה את הטוקן (" + r.status + " " + m.trim() + "). אורך שהודבק: " + token.length + " תווים.";
+    return "תשובה לא צפויה מ־Cesium ion: " + r.status + " " + m.trim();
+  } catch (x) { return "אין חיבור ל־Cesium ion מהמכשיר הזה (" + (x && x.message || x) + ")."; }
+}
 async function start3D(token) {
   $("gate").hidden = true; $("loading").hidden = false;
   try { await initViewer(token); }
@@ -884,10 +899,8 @@ async function start3D(token) {
     if (viewer) { viewer.destroy(); viewer = null; }
     $("loading").hidden = true; $("gate").hidden = false;
     const raw = String((e && (e.message || e.statusCode)) || e || "");
-    const auth = /401|403|unauthori|forbidden|invalid.*token|access token|referer|referrer|API key|PERMISSION_DENIED/i.test(raw) || (e && (e.statusCode === 401 || e.statusCode === 403));
-    $("gateMsg").textContent = auth
-      ? "השרת דחה את הטוקן מהכתובת הזאת. אם הגבלת אותו לכתובות מסוימות, צריך להוסיף בדיוק את " + location.origin + " (ב־Cesium ion תחת Allowed URLs, או ב־Google Cloud תחת Website restrictions כ־" + location.origin + "/*)."
-      : "התלת־ממד לא נטען במכשיר הזה. הפירוט: " + raw.slice(0, 160);
+    $("gateMsg").textContent = "בודק את הטוקן…";
+    diagnoseToken(token).then((why) => { $("gateMsg").textContent = why + (raw ? "  [" + raw.slice(0, 120) + "]" : ""); });
     return false;
   }
   $("loading").hidden = true; $("mapbox").classList.add("ready3d");
