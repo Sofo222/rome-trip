@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>רומא בחג, דצמבר 2026</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="רומא בחג">
+<meta name="theme-color" content="#14243d">
+<meta name="claude:search" content="Hebrew travel site for a December Christmas trip to Rome. A night-styled 3D map shows each day's walking route along real streets, with numbered stops, a play button that walks the route, and a timeline with Google Maps walking distances and times between stops. Below are sections on events, Christmas markets, sights, food and tips.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&family=Amatic+SC:wght@700&display=swap">
+<style>
+:root{color-scheme:light;
+ --bg:#f7f5ef;--panel:#ffffff;--panel2:#f1ede2;--line:#dcd8cc;--ink:#1d2a24;--muted:#5b665f;
+ --gold:#b8862b;--gold-ink:#ffffff;--red:#b3262f;--teal:#1f6f84;--green:#1f4d3a;--pine:#1f4d3a;
+ --display:"Frank Ruhl Libre","David",Georgia,serif;--body:"Assistant","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+a{color:var(--gold)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+
+/* top bar */
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:14px;background:var(--pine);color:#f3efe2}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:.6rem 1.5rem}
+.top h1{font-size:clamp(2.2rem,5.5vw,3.3rem);font-weight:900}
+.top h1 span{color:#e0b04a}
+.facts{display:flex;flex-wrap:wrap;gap:.4rem;font-size:.92rem;color:#f3efe2}
+.facts span{border:1px solid rgba(224,176,74,.6);border-radius:999px;padding:.15rem .75rem;font-variant-numeric:tabular-nums}
+.facts #countdown{background:#e0b04a;color:#1d1a10;font-weight:700}
+
+/* day tabs */
+.days{display:flex;gap:.5rem;overflow-x:auto;padding:12px 0 14px;scrollbar-width:none}
+.day-btn{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:.45rem 1rem;font:inherit;cursor:pointer;display:grid;line-height:1.2;text-align:center;min-height:44px;min-width:84px}
+.day-btn b{font-family:var(--display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.day-btn small{color:var(--muted);font-size:.85rem}
+.day-btn[aria-selected="true"]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.day-btn[aria-selected="true"] small{color:#e0b04a}
+
+/* stage: map + timeline */
+.stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+.mapbox{position:relative;height:min(76vh,760px);min-height:440px;border-radius:18px;overflow:hidden;background:#e9e4d6;border:1px solid var(--line);position:sticky;top:12px}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+.map-ui{position:absolute;inset-inline:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.map-ui>*{pointer-events:auto}
+.mbtn{border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:.5rem 1rem;font:inherit;font-weight:700;cursor:pointer;min-height:44px;backdrop-filter:blur(6px)}
+.mbtn.play{background:var(--red);color:#fff;border-color:var(--red)}
+.legend{margin-inline-start:auto;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:12px;padding:.35rem .7rem;font-size:.8rem;color:var(--muted);display:flex;gap:.8rem;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:4px}
+.map-head{position:absolute;inset-inline:12px;top:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem;font-size:.9rem;max-width:min(560px,calc(100% - 24px));backdrop-filter:blur(6px)}
+.map-head b{color:var(--red)}
+.hint{position:absolute;inset-inline-end:12px;top:12px;font-size:.78rem;color:var(--muted);background:rgba(255,255,255,.8);padding:.2rem .6rem;border-radius:8px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:600;pointer-events:none}
+.noweb{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:2rem;color:var(--muted)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.panel h2{font-size:1.45rem}
+.wx{background:#e3eef6;color:#163b57;border-radius:10px;padding:.5rem .75rem;font-weight:600;font-size:.93rem}
+.note{color:var(--muted);font-size:.93rem}
+.totals{display:flex;flex-wrap:wrap;gap:.4rem}
+.totals span{background:#e6efe9;border-radius:8px;padding:.15rem .6rem;font-size:.85rem;font-weight:700;color:var(--pine)}
+.dayl{font-weight:700;font-size:.9rem}
+ol.tl{list-style:none;margin:0;padding:0;display:grid}
+.stop{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:8px;border-radius:12px;cursor:pointer}
+.stop:hover{background:var(--panel2)}
+.stop.on{background:#fbefd9;outline:1px solid var(--gold)}
+.stop .num{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.stop.home .num{background:var(--teal)}
+.stop .st{display:flex;flex-wrap:wrap;gap:.1rem .5rem;align-items:baseline}
+.stop time{color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+.stop b{font-weight:700}
+.stop .s{color:var(--muted);font-size:.9rem}
+.star{font-size:.75rem;font-weight:700;color:#5a3d06;background:#f6e3b4;border-radius:6px;padding:0 .4rem}
+.todo{display:inline-block;margin-top:4px;background:#fbefd9;color:#7a4c05;border-radius:6px;padding:.05rem .5rem;font-size:.84rem}
+.leg{margin-inline-start:16px;border-inline-start:2px dashed var(--line);padding:.25rem 0;padding-inline-start:26px;font-size:.88rem;color:var(--muted);display:grid;gap:2px}
+.leg.on{border-color:var(--red)}
+.leg .g{color:var(--ink);font-weight:700;display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:baseline}
+.leg .md{font-size:.78rem;border-radius:6px;padding:0 .4rem;font-weight:700}
+.md.walk{background:#f8e1e2;color:var(--red)}.md.metro,.md.taxi{background:#dcedf1;color:var(--teal)}.md.visit{background:#e6efe9;color:var(--pine)}
+.leg a,.stop a{font-size:.8rem;font-weight:600;color:var(--teal)}
+.src{font-size:.82rem;color:var(--muted)}
+
+/* sections below */
+main section{padding-block:2.6rem;border-top:1px solid var(--line)}
+main section .wrap{display:grid;gap:1.2rem}
+main h2{font-size:clamp(1.7rem,4vw,2.4rem);color:var(--pine)}
+.intro{color:var(--muted);max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;display:grid;gap:.4rem;align-content:start}
+.item h3{font-size:1.12rem}
+.meta{color:var(--muted);font-size:.92rem}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.tag{background:#e6efe9;color:#1f4d3a;border-radius:6px;padding:.05rem .5rem;font-size:.8rem;font-weight:700}
+.tag.x{background:#f8e1e2;color:#a3262f}
+.tag.g{background:#f6e3b4;color:#1d2a24}
+.subhead{font-family:var(--display);font-size:1.35rem;display:flex;align-items:center;gap:.6rem}
+.subhead::after{content:"";flex:1;height:1px;background:var(--line)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{text-align:right;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.plain{margin:0;padding-inline-start:1.2rem;display:grid;gap:.3rem}
+.note2{background:#fbefd9;color:#7a4c05;border-radius:10px;padding:.7rem 1rem;font-size:.95rem}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+nav.toc .wrap{display:flex;gap:.25rem;overflow-x:auto;padding-block:.45rem;scrollbar-width:none}
+nav.toc a{flex:none;white-space:nowrap;text-decoration:none;color:var(--ink);padding:.35rem .8rem;border-radius:999px;font-weight:600;font-size:.95rem}
+nav.toc a:hover{background:var(--panel2)}
+footer{padding-block:2rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+footer .wrap{display:grid;gap:.6rem}
+footer a{color:inherit}
+
+@media(max-width:900px){
+ .stage{grid-template-columns:minmax(0,1fr)}
+ .mapbox{position:relative;top:0;height:58vh;min-height:360px;order:-1}
+ .hint{display:none}
+}
+</style>
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<link href="plan.css" rel="stylesheet">
+</head>
+<body>
+<header class="top natale">
+  <svg class="hd-desk" viewBox="0 0 1280 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14243d"/><stop offset=".55" stop-color="#3b4766"/><stop offset=".85" stop-color="#b9715a"/><stop offset="1" stop-color="#e3a074"/></linearGradient><filter id="hbl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+<rect width="1280" height="500" fill="url(#hsky)"/>
+<g fill="#fff" opacity=".6"><circle cx="420" cy="40" r="1.3"/><circle cx="560" cy="80" r="1"/><circle cx="700" cy="30" r="1.4"/><circle cx="860" cy="70" r="1"/><circle cx="640" cy="120" r="1"/><circle cx="905" cy="140" r="1.1"/><circle cx="380" cy="150" r="1"/></g>
+<path d="M560 430 V380 h160 v50 M580 380 V360 h120 v20 M596 360 c0-56 20-86 44-86 s44 30 44 86 M640 274 v-18 M632 256 h16" fill="#2c3a58" stroke="#2c3a58" stroke-width="2"/>
+<path d="M300 500 L560 430 L720 430 L980 500 Z" fill="#6d5a4c"/>
+<path d="M380 478 L900 478 M440 458 L840 458 M500 442 L780 442 M640 430 L640 500 M560 430 L520 500 M720 430 L760 500" stroke="#5a4a3e" stroke-width="2"/>
+<path d="M0 0 H300 V500 H0 Z" fill="#d9a441"/><path d="M300 0 L330 20 V500 H300 Z" fill="#b8862b"/>
+<rect x="60" y="70" width="70" height="100" fill="#f6d79a"/><rect x="40" y="70" width="20" height="100" fill="#2f6b4f"/><rect x="130" y="70" width="20" height="100" fill="#2f6b4f"/><rect x="190" y="70" width="70" height="100" fill="#3a2f2a"/><rect x="170" y="70" width="20" height="100" fill="#2f6b4f"/><rect x="260" y="70" width="20" height="100" fill="#2f6b4f"/><rect x="60" y="240" width="70" height="100" fill="#3a2f2a"/><rect x="40" y="240" width="20" height="100" fill="#2f6b4f"/><rect x="130" y="240" width="20" height="100" fill="#2f6b4f"/><rect x="190" y="240" width="70" height="100" fill="#f6d79a"/><rect x="170" y="240" width="20" height="100" fill="#2f6b4f"/><rect x="260" y="240" width="20" height="100" fill="#2f6b4f"/>
+<rect x="174" y="340" width="102" height="8" fill="#5a4a3e"/><path d="M180 340 c6-14 14-14 20 0 M206 340 c6-16 16-16 22 0 M234 340 c6-14 14-14 20 0" fill="#3f6b3c"/><circle cx="196" cy="334" r="3" fill="#c22a2f"/><circle cx="232" cy="332" r="3" fill="#c22a2f"/><circle cx="216" cy="330" r="3" fill="#c22a2f"/>
+<path d="M1280 0 H980 V500 H1280 Z" fill="#c4673a"/><path d="M980 0 L950 20 V500 H980 Z" fill="#a9532d"/>
+<rect x="1030" y="70" width="70" height="100" fill="#f6d79a"/><rect x="1010" y="70" width="20" height="100" fill="#2f6b4f"/><rect x="1100" y="70" width="20" height="100" fill="#2f6b4f"/><rect x="1160" y="70" width="70" height="100" fill="#f6d79a"/><rect x="1140" y="70" width="20" height="100" fill="#2f6b4f"/><rect x="1230" y="70" width="20" height="100" fill="#2f6b4f"/>
+<path d="M1060 500 V330 a60 60 0 0 1 120 0 V500 Z" fill="#4a2a1d"/><path d="M1120 270 V500" stroke="#3a2016" stroke-width="3"/>
+<circle cx="1120" cy="350" r="28" fill="none" stroke="#2f6b4f" stroke-width="12"/>
+<circle cx="1104" cy="336" r="3" fill="#c22a2f"/><circle cx="1138" cy="344" r="3" fill="#c22a2f"/><circle cx="1112" cy="372" r="3" fill="#e0b04a"/><circle cx="1134" cy="368" r="3" fill="#c22a2f"/>
+<path d="M1120 378 l-12 18 M1120 378 l12 18" stroke="#c22a2f" stroke-width="5.0" fill="none" stroke-linecap="round"/><circle cx="1120" cy="378" r="5.0" fill="#c22a2f"/>
+<rect x="1196" y="420" width="44" height="80" rx="4" fill="#f6d79a" opacity=".85"/>
+<g fill="none" stroke="#2a2420" stroke-width="1.5"><path d="M330 24 Q640 92 950 18" opacity="1"/><path d="M330 118 Q640 196 950 112" opacity="0.18"/><path d="M330 372 Q640 432 950 362" opacity="1"/></g>
+<g class="bulb" style="animation-delay:-0.00s;animation-duration:2.20s"><circle cx="369" cy="32" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="369" cy="32" r="3.8" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-0.37s;animation-duration:2.73s"><circle cx="408" cy="39" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="408" cy="39" r="3.8" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-0.74s;animation-duration:3.26s"><circle cx="446" cy="45" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="446" cy="45" r="3.8" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-1.11s;animation-duration:3.79s"><circle cx="485" cy="49" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="485" cy="49" r="3.8" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-1.48s;animation-duration:2.52s"><circle cx="524" cy="53" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="524" cy="53" r="3.8" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-1.85s;animation-duration:3.05s"><circle cx="562" cy="55" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="562" cy="55" r="3.8" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-2.22s;animation-duration:3.58s"><circle cx="601" cy="56" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="601" cy="56" r="3.8" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-2.59s;animation-duration:2.31s"><circle cx="640" cy="56" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="640" cy="56" r="3.8" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-0.36s;animation-duration:2.84s"><circle cx="679" cy="56" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="679" cy="56" r="3.8" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-0.73s;animation-duration:3.37s"><circle cx="718" cy="54" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="718" cy="54" r="3.8" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-1.10s;animation-duration:3.90s"><circle cx="756" cy="50" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="756" cy="50" r="3.8" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-1.47s;animation-duration:2.63s"><circle cx="795" cy="46" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="795" cy="46" r="3.8" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-1.84s;animation-duration:3.16s"><circle cx="834" cy="41" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="834" cy="41" r="3.8" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-2.21s;animation-duration:3.69s"><circle cx="872" cy="34" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="872" cy="34" r="3.8" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-2.58s;animation-duration:2.42s"><circle cx="911" cy="27" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="911" cy="27" r="3.8" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-0.35s;animation-duration:2.95s"><circle cx="369" cy="127" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="369" cy="127" r="3.8" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-0.72s;animation-duration:3.48s"><circle cx="408" cy="135" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="408" cy="135" r="3.8" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-1.09s;animation-duration:2.21s"><circle cx="872" cy="130" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="872" cy="130" r="3.8" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-1.46s;animation-duration:2.74s"><circle cx="911" cy="122" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="911" cy="122" r="3.8" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-1.83s;animation-duration:3.27s"><circle cx="371" cy="379" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="371" cy="379" r="3.8" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-2.20s;animation-duration:3.80s"><circle cx="413" cy="386" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="413" cy="386" r="3.8" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-2.57s;animation-duration:2.53s"><circle cx="454" cy="391" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="454" cy="391" r="3.8" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-0.34s;animation-duration:3.06s"><circle cx="495" cy="395" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="495" cy="395" r="3.8" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-0.71s;animation-duration:3.59s"><circle cx="537" cy="398" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="537" cy="398" r="3.8" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-1.08s;animation-duration:2.32s"><circle cx="578" cy="399" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="578" cy="399" r="3.8" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-1.45s;animation-duration:2.85s"><circle cx="619" cy="400" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="619" cy="400" r="3.8" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-1.82s;animation-duration:3.38s"><circle cx="661" cy="399" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="661" cy="399" r="3.8" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-2.19s;animation-duration:3.91s"><circle cx="702" cy="397" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="702" cy="397" r="3.8" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-2.56s;animation-duration:2.64s"><circle cx="743" cy="394" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="743" cy="394" r="3.8" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-0.33s;animation-duration:3.17s"><circle cx="785" cy="390" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="785" cy="390" r="3.8" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-0.70s;animation-duration:3.70s"><circle cx="826" cy="385" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="826" cy="385" r="3.8" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-1.07s;animation-duration:2.43s"><circle cx="867" cy="378" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="867" cy="378" r="3.8" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-1.44s;animation-duration:2.96s"><circle cx="909" cy="371" r="10" fill="#ffcf73" opacity=".45" filter="url(#hbl)"/><circle cx="909" cy="371" r="3.8" fill="#ffd27a"/></g>
+<g transform="translate(360 372)">
+<path d="M-4 70 L-4 34 L10 12 L24 34 L24 70 Z" fill="#1f6648"/><path d="M-2 40 L10 20 L22 40 Z M-4 56 L10 32 L24 56 Z" fill="#237a55"/>
+<circle cx="4" cy="44" r="2.5" fill="#c22a2f"/><circle cx="16" cy="54" r="2.5" fill="#e0b04a"/><circle cx="10" cy="14" r="3" fill="#ffd27a"/>
+<path d="M-20 80 h70" stroke="#c22a2f" stroke-width="3"/>
+<path d="M-30 96 c0-26 20-32 46-32 h50 c14 0 26 10 30 26 l6 18 h-132 z" fill="#8fcfba"/>
+<path d="M-24 76 h56 c4 0 6 4 4 8 l-4 6 h-52 z" fill="#4a3a30"/>
+<path d="M100 108 l-8-60 c-1-8 4-12 10-12 h4" fill="none" stroke="#8fcfba" stroke-width="12" stroke-linecap="round"/>
+<path d="M96 36 h18" stroke="#2a2420" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="50" r="6" fill="#fff3c4"/>
+<circle cx="-14" cy="112" r="16" fill="#2a2420"/><circle cx="-14" cy="112" r="6" fill="#bdb5a8"/>
+<circle cx="100" cy="112" r="16" fill="#2a2420"/><circle cx="100" cy="112" r="6" fill="#bdb5a8"/></g>
+</svg>
+<svg class="hd-mob" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="hsky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14243d"/><stop offset=".55" stop-color="#3b4766"/><stop offset=".85" stop-color="#b9715a"/><stop offset="1" stop-color="#e3a074"/></linearGradient><filter id="hbl2" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+<rect width="390" height="300" fill="url(#hsky2)"/>
+<g fill="#fff" opacity=".6"><circle cx="130" cy="30" r="1.2"/><circle cx="250" cy="22" r="1"/><circle cx="290" cy="64" r="1"/></g>
+<path d="M165 268 V246 h60 v22 M172 246 V238 h46 v8 M178 238 c0-24 8-36 17-36 s17 12 17 36 M195 202 v-8 M191 194 h8" fill="#2c3a58" stroke="#2c3a58" stroke-width="1.5"/>
+<path d="M84 300 L168 268 L222 268 L306 300 Z" fill="#6d5a4c"/>
+<path d="M120 290 L270 290 M150 278 L240 278 M195 268 L195 300" stroke="#5a4a3e" stroke-width="1.5"/>
+<path d="M0 0 H76 V300 H0 Z" fill="#d9a441"/><path d="M76 0 L88 8 V300 H76 Z" fill="#b8862b"/>
+<rect x="20" y="48" width="36" height="56" fill="#f6d79a"/><rect x="10" y="48" width="10" height="56" fill="#2f6b4f"/><rect x="56" y="48" width="10" height="56" fill="#2f6b4f"/>
+<rect x="10" y="104" width="56" height="5" fill="#5a4a3e"/><path d="M14 104 c4-9 9-9 13 0 M30 104 c4-10 10-10 14 0 M48 104 c4-9 9-9 13 0" fill="#3f6b3c"/><circle cx="24" cy="100" r="2" fill="#c22a2f"/><circle cx="44" cy="99" r="2" fill="#c22a2f"/>
+<path d="M390 0 H314 V300 H390 Z" fill="#c4673a"/><path d="M314 0 L302 8 V300 H314 Z" fill="#a9532d"/>
+<rect x="334" y="48" width="36" height="56" fill="#f6d79a"/><rect x="324" y="48" width="10" height="56" fill="#2f6b4f"/><rect x="370" y="48" width="10" height="56" fill="#2f6b4f"/>
+<path d="M326 300 V214 a26 26 0 0 1 52 0 V300 Z" fill="#4a2a1d"/>
+<circle cx="352" cy="222" r="13" fill="none" stroke="#2f6b4f" stroke-width="6"/>
+<circle cx="345" cy="216" r="3" fill="#c22a2f"/><circle cx="360" cy="219" r="3" fill="#c22a2f"/><circle cx="348" cy="232" r="3" fill="#e0b04a"/><circle cx="358" cy="230" r="3" fill="#c22a2f"/>
+<path d="M352 235 l-6 8 M352 235 l6 8" stroke="#c22a2f" stroke-width="2.3" fill="none" stroke-linecap="round"/><circle cx="352" cy="235" r="2.3" fill="#c22a2f"/>
+<g fill="none" stroke="#2a2420" stroke-width="1"><path d="M88 12 Q195 44 302 8" opacity="1"/><path d="M88 236 Q195 268 302 226" opacity="1"/></g>
+<g class="bulb" style="animation-delay:-1.81s;animation-duration:3.49s"><circle cx="109" cy="18" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="109" cy="18" r="2.6" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-2.18s;animation-duration:2.22s"><circle cx="131" cy="22" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="131" cy="22" r="2.6" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-2.55s;animation-duration:2.75s"><circle cx="152" cy="25" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="152" cy="25" r="2.6" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-0.32s;animation-duration:3.28s"><circle cx="174" cy="27" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="174" cy="27" r="2.6" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-0.69s;animation-duration:3.81s"><circle cx="195" cy="27" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="195" cy="27" r="2.6" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-1.06s;animation-duration:2.54s"><circle cx="216" cy="26" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="216" cy="26" r="2.6" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-1.43s;animation-duration:3.07s"><circle cx="238" cy="23" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="238" cy="23" r="2.6" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-1.80s;animation-duration:3.60s"><circle cx="259" cy="20" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="259" cy="20" r="2.6" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-2.17s;animation-duration:2.33s"><circle cx="281" cy="15" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="281" cy="15" r="2.6" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-2.54s;animation-duration:2.86s"><circle cx="109" cy="242" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="109" cy="242" r="2.6" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-0.31s;animation-duration:3.39s"><circle cx="131" cy="246" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="131" cy="246" r="2.6" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-0.68s;animation-duration:3.92s"><circle cx="152" cy="249" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="152" cy="249" r="2.6" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-1.05s;animation-duration:2.65s"><circle cx="174" cy="250" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="174" cy="250" r="2.6" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-1.42s;animation-duration:3.18s"><circle cx="195" cy="250" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="195" cy="250" r="2.6" fill="#ffb347"/></g><g class="bulb" style="animation-delay:-1.79s;animation-duration:3.71s"><circle cx="216" cy="248" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="216" cy="248" r="2.6" fill="#ff8a6b"/></g><g class="bulb" style="animation-delay:-2.16s;animation-duration:2.44s"><circle cx="238" cy="245" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="238" cy="245" r="2.6" fill="#ffd27a"/></g><g class="bulb" style="animation-delay:-2.53s;animation-duration:2.97s"><circle cx="259" cy="240" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="259" cy="240" r="2.6" fill="#fff0c2"/></g><g class="bulb" style="animation-delay:-0.30s;animation-duration:3.50s"><circle cx="281" cy="234" r="7" fill="#ffcf73" opacity=".45" filter="url(#hbl2)"/><circle cx="281" cy="234" r="2.6" fill="#ffb347"/></g><g transform="translate(96 252) scale(.36)"><g transform="translate(0 0)">
+<path d="M-4 70 L-4 34 L10 12 L24 34 L24 70 Z" fill="#1f6648"/><path d="M-2 40 L10 20 L22 40 Z M-4 56 L10 32 L24 56 Z" fill="#237a55"/>
+<circle cx="4" cy="44" r="2.5" fill="#c22a2f"/><circle cx="16" cy="54" r="2.5" fill="#e0b04a"/><circle cx="10" cy="14" r="3" fill="#ffd27a"/>
+<path d="M-20 80 h70" stroke="#c22a2f" stroke-width="3"/>
+<path d="M-30 96 c0-26 20-32 46-32 h50 c14 0 26 10 30 26 l6 18 h-132 z" fill="#8fcfba"/>
+<path d="M-24 76 h56 c4 0 6 4 4 8 l-4 6 h-52 z" fill="#4a3a30"/>
+<path d="M100 108 l-8-60 c-1-8 4-12 10-12 h4" fill="none" stroke="#8fcfba" stroke-width="12" stroke-linecap="round"/>
+<path d="M96 36 h18" stroke="#2a2420" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="50" r="6" fill="#fff3c4"/>
+<circle cx="-14" cy="112" r="16" fill="#2a2420"/><circle cx="-14" cy="112" r="6" fill="#bdb5a8"/>
+<circle cx="100" cy="112" r="16" fill="#2a2420"/><circle cx="100" cy="112" r="6" fill="#bdb5a8"/></g></g></svg>
+  <div class="hd-text">
+    <p class="buon" dir="ltr" lang="it">Buon Natale da Roma</p>
+    <h1>רומא בחג</h1>
+    <p class="hd-line"><i class="tri"></i><span>18 עד 22 בדצמבר · <span dir="ltr">The Code, Via Sistina</span></span><i class="tri"></i></p>
+    <span id="countdown" class="cd"></span>
+  </div>
+</header>
+<svg class="garland" viewBox="0 0 1280 46" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path d="M0 14 Q160 44 320 14 Q480 44 640 14 Q800 44 960 14 Q1120 44 1280 14" fill="none" stroke="#2f6b4f" stroke-width="14" stroke-linecap="round"/>
+<path d="M0 14 Q160 44 320 14 Q480 44 640 14 Q800 44 960 14 Q1120 44 1280 14" fill="none" stroke="#3f8a5f" stroke-width="5" stroke-dasharray="3 7" stroke-linecap="round"/>
+<circle cx="40" cy="23" r="5" fill="#c22a2f"/><circle cx="120" cy="30" r="8" fill="#f2c230"/><circle cx="200" cy="30" r="5" fill="#c22a2f"/><circle cx="280" cy="23" r="5" fill="#c22a2f"/><circle cx="360" cy="23" r="8" fill="#f2c230"/><circle cx="440" cy="30" r="5" fill="#c22a2f"/><circle cx="520" cy="30" r="5" fill="#c22a2f"/><circle cx="600" cy="23" r="8" fill="#f2c230"/><circle cx="680" cy="23" r="5" fill="#c22a2f"/><circle cx="760" cy="30" r="5" fill="#c22a2f"/><circle cx="840" cy="30" r="8" fill="#f2c230"/><circle cx="920" cy="23" r="5" fill="#c22a2f"/><circle cx="1000" cy="23" r="5" fill="#c22a2f"/><circle cx="1080" cy="30" r="8" fill="#f2c230"/><circle cx="1160" cy="30" r="5" fill="#c22a2f"/><circle cx="1240" cy="23" r="5" fill="#c22a2f"/></svg>
+
+<nav class="toc" aria-label="תוכן">
+  <div class="wrap">
+    <a href="#plan">המסלול היומי</a>
+    <a href="#hotel">המלון והשכונה</a>
+    <a href="#events">אירועים</a>
+    <a href="#xmas">חג המולד</a>
+    <a href="#sights">אטרקציות</a>
+    <a href="#local">רומא המקומית</a>
+    <a href="#food">אוכל</a>
+    <a href="#tips">טיפים</a>
+  </div>
+</nav>
+
+<div id="plan" class="wrap">
+  <div class="days" role="tablist" id="days" aria-label="ימי הטיול"></div>
+  <div class="stage">
+    <aside class="panel scrolly" id="panel" aria-live="polite"></aside>
+    <div class="mapbox v2d" id="mapbox">
+      <canvas id="map" aria-label="מפת העיר עם המסלול של היום"></canvas>
+      <div class="loading" id="m2dLoading">טוען את מפת העיר…</div>
+      <div class="noweb" id="m2dNoweb">מפת העיר לא נטענה בדפדפן הזה. המסלול המלא מופיע ברשימה.</div>
+      <div id="globe"></div>
+      <div id="overlay" aria-hidden="true"></div>
+      <div class="map-head" id="mapHead"></div>
+      <figure id="polaroid" hidden></figure>
+      <div class="loading" id="loading" hidden>טוען את רומא בתלת־ממד…</div>
+      <form id="gate" class="gate">
+        <b>התלת־ממד של Google</b>
+        <label for="token">כדי לראות את רומא בתלת־ממד, מדביקים פעם אחת טוקן של Cesium ion (או מפתח Google Maps). הוא נשמר רק בדפדפן הזה. המסלול ברשימה עובד גם בלעדיו.</label>
+        <span id="tokenForm" class="row"><input id="token" autocomplete="off" spellcheck="false" placeholder="eyJhbGciOi…"><button class="mbtn play" type="submit">שמירה</button></span>
+        <a href="?demo" class="ghost">תצוגת ניסיון בלי תלת־ממד</a>
+        <p id="gateMsg" class="msg"></p>
+      </form>
+      <div class="compass" id="compass">
+        <button type="button" id="rotL" aria-label="לסובב שמאלה" title="לסובב (Q)">↺</button>
+        <button type="button" id="north" aria-label="צפון למעלה" title="צפון למעלה (N)"><svg viewBox="0 0 40 40" id="needle" aria-hidden="true"><path d="M20 5l5 15h-10z" fill="#c22a2f"/><path d="M20 35l-5-15h10z" fill="#9a8556"/><text x="20" y="13.5" font-size="0" fill="#fff">N</text></svg></button>
+        <button type="button" id="rotR" aria-label="לסובב ימינה" title="לסובב (E)">↻</button>
+      </div>
+      <div class="viewsw" role="tablist" aria-label="סוג המפה">
+        <button type="button" role="tab" data-v="2d" aria-selected="true">מפת העיר</button>
+        <button type="button" role="tab" data-v="3d" aria-selected="false">העולם האמיתי</button>
+      </div>
+      <div class="map-ui">
+        <button class="mbtn play" id="play" type="button"><span id="playIc">▶</span> <span id="playTx">סיור אוטומטי</span></button>
+        <button class="mbtn" id="allDay" type="button">כל היום</button>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+  <p class="src" style="margin-top:10px">המרחקים וזמני ההליכה בין התחנות נמדדו ב־Google Maps ב־13.12.2026, והמיקומים של התחנות לקוחים משם. התלת־ממד הוא Google Photorealistic 3D Tiles דרך CesiumJS. קווי ההליכה מצוירים לפי OpenStreetMap, ומסלולי המונית מחושבים בשירות הניתוב של OpenStreetMap, ולכן הם יכולים לסטות מעט מהמסלול ש־Google מציע. התמונות בתחנות מוויקיפדיה. התחזית לקוחה מ־<a href="https://www.yr.no/en/forecast/daily-table/2-3169070/Italy/Lazio/Province%20of%20Rome/Rome" target="_blank" rel="noopener">yr.no</a> ב־13.12, ועוד עשויה להשתנות.</p>
+</div>
+
+<main>
+<section id="hotel">
+  <div class="wrap">
+    <h2>המלון והשכונה</h2>
+    <p class="intro">The Code Hotel נמצא ב־Via Sistina 79, ברחוב שיורד מראש המדרגות הספרדיות. זה מיקום מצוין ברגל לרוב המרכז ההיסטורי. תחנת המטרו הקרובה היא Spagna (קו A), בערך 200 מטר מהמלון.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>יעד</th><th>הליכה משוערת</th><th>הערה</th></tr></thead>
+      <tbody>
+        <tr><td>המדרגות הספרדיות ו־Trinità dei Monti</td><td class="num">2 עד 3 דק'</td><td>הכי יפה מוקדם בבוקר</td></tr>
+        <tr><td>Via Condotti ו־Via del Corso (תאורת חג)</td><td class="num">5 דק'</td><td>קניות ואורות</td></tr>
+        <tr><td>תצפית Pincio ווילה בורגזה</td><td class="num">10 עד 15 דק'</td><td>Christmas World בתוך הפארק</td></tr>
+        <tr><td>מזרקת טרווי</td><td class="num">10 דק'</td><td>לפני 8:00 כמעט ריקה</td></tr>
+        <tr><td>הפנתיאון</td><td class="num">20 דק'</td><td>דרוש כרטיס בתשלום</td></tr>
+        <tr><td>פיאצה נבונה (שוק חג המולד)</td><td class="num">25 דק'</td><td></td></tr>
+        <tr><td>הקולוסיאום</td><td class="num">30 דק'</td><td>או מטרו A ל־Termini ואז קו B</td></tr>
+        <tr><td>הוותיקן</td><td class="num">15 דק' במטרו</td><td>מ־Spagna לתחנת Ottaviano</td></tr>
+      </tbody>
+    </table></div>
+    <p class="meta">זמני ההליכה הם הערכה שלי לפי המפה, לא מתוך אתר המלון.</p>
+  </div>
+</section>
+
+<section id="events">
+  <div class="wrap">
+    <h2>מה קורה בדיוק בתאריכים שלכם</h2>
+    <p class="intro">אירועים עם תאריך שנופל בין 18 ל־22 בדצמבר 2026. מחירים ושעות כפי שפורסמו, כדאי לאשר מול האתר הרשמי לפני הזמנה.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>מתי</th><th>מה</th><th>איפה</th><th>מחיר</th></tr></thead>
+      <tbody>
+        <tr><td class="num">שישי 18.12, 17:30</td><td>קונצרט אופרה: האריות ודואטים של אהבה</td><td>Palazzo Pamphilj, פיאצה נבונה</td><td class="num">€128</td></tr>
+        <tr><td class="num">שישי 18.12, 19:30</td><td>ארוחת ערב עם הפסקות אופרה</td><td>Palazzo Pamphilj, פיאצה נבונה</td><td class="num">€228</td></tr>
+        <tr><td class="num">ראשון 20.12, 17:30</td><td>קונצרט חג המולד: אופרה ואפריטיף</td><td>Palazzo Pamphilj, פיאצה נבונה</td><td class="num">€128</td></tr>
+        <tr><td class="num">שלישי 22.12, 15:30</td><td>קונצרט בארוק לחג המולד בקריפטה של הקפוצ'ינים</td><td>Via Veneto 21</td><td class="num">€78</td></tr>
+        <tr><td class="num">17 עד 31.12</td><td>אגם הברבורים (בלט)</td><td>Teatro dell'Opera di Roma</td><td>לא פורסם</td></tr>
+        <tr><td class="num">החל מ־13.12 או 20.12</td><td>Roma Gospel Festival, עם Harlem Gospel Choir</td><td>Auditorium Parco della Musica</td><td>לא פורסם</td></tr>
+        <tr><td class="num">17.12 עד 10.1</td><td>"Gloria", מחזמר על שירי אומברטו טוצי</td><td>Auditorium Conciliazione</td><td>לא פורסם</td></tr>
+        <tr><td class="num">שבת ־ראשון 19 ו־20.12</td><td>Ficus al Massimo, שוק חג מולד של אוכל ועיצוב</td><td>Garum, ליד Circo Massimo</td><td>כניסה חופשית, 10:00 עד 20:00</td></tr>
+        <tr><td class="num">עד 19.12</td><td>openARTmarket, שוק אמנים</td><td>Galleria Mo.C.A., Piazza degli Zingari (מונטי)</td><td>חופשי</td></tr>
+        <tr><td class="num">21 עד 24.12</td><td>אירוע חג קהילתי בפיאצה סן קוזימאטו</td><td>טרסטוורה</td><td>חופשי</td></tr>
+      </tbody>
+    </table></div>
+    <p class="meta">לגבי פסטיבל הגוספל יש סתירה בין המקורות (13.12 או 20.12 כתאריך פתיחה).</p>
+
+    <div class="subhead">תערוכות פתוחות בתאריכים</div>
+    <div class="grid">
+      <div class="item"><h3>קנדינסקי</h3><p class="meta">Palazzo Bonaparte, פיאצה ונציה · עד 14.2.2027</p><div class="tags"><span class="tag">15 דק' מהמלון</span></div></div>
+      <div class="item"><h3>פונטורמו</h3><p class="meta">Scuderie del Quirinale · עד 7.2.2027</p><div class="tags"><span class="tag">10 דק' מהמלון</span></div></div>
+      <div class="item"><h3>קית' הרינג</h3><p class="meta">Museo di Roma, Palazzo Braschi (פיאצה נבונה) · עד 11.4.2027</p></div>
+      <div class="item"><h3>ולנטינו גרוואני / Ewa Juszkiewicz</h3><p class="meta">PM23, Piazza Mignanelli 23 · עד 21.2.2027</p><div class="tags"><span class="tag">ממש ליד המלון</span></div></div>
+      <div class="item"><h3>מרינה אברמוביץ'</h3><p class="meta">GNAMC (הגלריה הלאומית לאמנות מודרנית) · עד 4.4.2027</p></div>
+      <div class="item"><h3>FOOD: הטעם באמנות</h3><p class="meta">Chiostro del Bramante · עד 28.3.2027</p><div class="tags"><span class="tag g">מתאים לאוהבי אוכל</span></div></div>
+      <div class="item"><h3>ריצ'רד אבדון: In the American West</h3><p class="meta">Palazzo delle Esposizioni · עד 31.1.2027</p></div>
+      <div class="item"><h3>סופי קאל</h3><p class="meta">MAXXI · עד 7.2.2027</p></div>
+      <div class="item"><h3>פסל קונסטנטינוס הענק בתלת־ממד</h3><p class="meta">גן Villa Caffarelli, הקפיטול · עד 31.12.2026</p><div class="tags"><span class="tag">חינם</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="xmas">
+  <div class="wrap">
+    <h2>חוויית חג המולד</h2>
+    <p class="intro">השבוע שלכם הוא שיא העונה: השווקים פתוחים, האורות דולקים, וההמונים של 23 עד 31 בדצמבר עוד לא הגיעו.</p>
+
+    <div class="subhead">שווקים וכפרי חג</div>
+    <div class="grid">
+      <div class="item"><h3>שוק פיאצה נבונה</h3><p class="meta">1.12 עד 6.1 · כניסה חופשית</p><p>השוק הכי מפורסם ברומא: קרוסלה עתיקה, דוכני ממתקים, פסלוני מולד וגרבי בפאנה. הכי יפה אחרי החשכה.</p><div class="tags"><span class="tag">25 דק' מהמלון</span></div></div>
+      <div class="item"><h3>Christmas World בווילה בורגזה</h3><p class="meta">28.11 עד 10.1 · כל יום 10:00 עד 20:00 · מ־€12.50</p><p>כפר חג ענק בגלופטויו: משטח החלקה, מגלשת קרח, בית סנטה, מופעים ואורות. אפשר ללכת אליו מהמלון דרך הפינצ'ו.</p><div class="tags"><span class="tag">15 דק' מהמלון</span><span class="tag g">החלקה על הקרח</span></div></div>
+      <div class="item"><h3>Christmas Garden בגן הבוטני</h3><p class="meta">כל יום 17:00 עד 23:00, כניסה אחרונה 21:00 · מ־€12.90</p><p>שביל אורות של כ־2 ק"מ עם מוזיקה בגן הבוטני של טרסטוורה. רומנטי מאוד לערב.</p></div>
+      <div class="item"><h3>Art Is Light בגזומטרו</h3><p class="meta">4.12 עד 9.1 · נפתח ב־17:00 · מ־€24 כולל החלקה</p><p>פסטיבל אמנות ואור על שטח ענק ברובע אוסטיינזה, עם משטח החלקה מואר בהשראת פיסטולטו.</p></div>
+      <div class="item"><h3>שוק פיאצה מאציני (פראטי)</h3><p class="meta">1.12 עד 6.1 · בערך 8:00 עד 21:00</p><p>שוק שכונתי של קישוטים, צעצועים ועתיקות. משתלב יפה עם יום בוותיקן.</p></div>
+      <div class="item"><h3>Ethica Christmas Village, טסטצ'ו</h3><p class="meta">ב' עד ו' 12:00 עד 20:00, שבת וראשון 10:00 עד 20:00 · חופשי</p><p>כפר חג אתי ומקומי עם משטח החלקה, בשכונה הכי אוכלית ברומא.</p></div>
+      <div class="item"><h3>Natale all'EUR</h3><p class="meta">עד 10.1</p><p>כפר חג על אגם EUR עם גלגל ענק של 50 מטר. רחוק מהמרכז (מטרו B), מתאים רק אם יש ערב פנוי.</p></div>
+      <div class="item"><h3>שוק פרסקטי בשבת־ראשון</h3><p class="meta">Ficus al Massimo · 19 ו־20.12 · 10:00 עד 20:00</p><p>שוק עיצוב ואוכל במוזיאון הבישול Garum, מול הצירקוס מקסימוס.</p></div>
+    </div>
+
+    <div class="subhead">מולדים ועצים</div>
+    <div class="grid">
+      <div class="item"><h3>העץ והמולד בכיכר פטרוס הקדוש</h3><p>מולד בגודל טבעי מאזור אברוצו ועץ אשוח של כ־25 מטר. מואר מ־7.12.</p></div>
+      <div class="item"><h3>100 Presepi בוותיקן</h3><p class="meta">8.12 עד 8.1 · 10:00 עד 19:00 · חינם</p><p>תערוכה של מאה סצנות מולד מכל העולם מתחת לעמודים של ברניני.</p></div>
+      <div class="item"><h3>מולד מנקי הרחובות</h3><p class="meta">Via dei Cavalleggeri 5 · 9:00 עד 12:00 · חינם, בהזמנה מראש</p><p>מודל ענק של ארץ הקודש מלפני 2,000 שנה, שבנו עובדי הניקיון של רומא מ־1972. פנינה מקומית.</p></div>
+      <div class="item"><h3>תאורת Via del Corso ו־Via Condotti</h3><p>ממש ליד המלון. העץ הגדול בפיאצה ונציה ובפיאצה דל פופולו.</p></div>
+    </div>
+
+    <div class="subhead">החלקה על הקרח</div>
+    <div class="grid">
+      <div class="item"><h3>Colle Oppio</h3><p class="meta">מ־4.12 · חינם</p><p>משטח החלקה חינמי עם נוף לקולוסיאום.</p><div class="tags"><span class="tag">חינם</span></div></div>
+      <div class="item"><h3>Christmas World</h3><p>המשטח הגדול והחגיגי ביותר, בתוך וילה בורגזה.</p></div>
+      <div class="item"><h3>Art Is Light</h3><p>משטח מואר באווירת אמנות, כלול בכרטיס.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="sights">
+  <div class="wrap">
+    <h2>האטרקציות הגדולות</h2>
+    <p class="intro">את אלה כדאי להזמין מראש, במיוחד בסוף דצמבר.</p>
+    <div class="grid">
+      <div class="item"><h3>קולוסיאום, הפורום והפלטינו</h3><p>כרטיס משולב. לקחת שעת כניסה ראשונה בבוקר ולסיים בפלטינו עם נוף לפורום.</p><div class="tags"><span class="tag x">להזמין מראש</span><span class="tag">סגור רק 25.12</span></div></div>
+      <div class="item"><h3>מוזיאוני הוותיקן והקפלה הסיסטינית</h3><p>בתאריכים שלכם רק שבת 19.12 פתוחה ביום מלא: בראשון סגור, ובשני 21.12 סגור עד 13:00.</p><div class="tags"><span class="tag x">סגור ראשון 20.12</span></div></div>
+      <div class="item"><h3>בזיליקת פטרוס הקדוש והכיפה</h3><p>כניסה חופשית לבזיליקה, טיפוס לכיפה בתשלום. ביום ראשון בצהריים האפיפיור לאו ה־14 נושא את תפילת האנג'לוס מהחלון.</p></div>
+      <div class="item"><h3>גלריה בורגזה</h3><p>ברניני וקרוואג'ו. כניסה רק בהזמנה ובחלונות זמן של שעתיים.</p><div class="tags"><span class="tag x">להזמין מראש</span><span class="tag x">סגור שני 21.12</span></div></div>
+      <div class="item"><h3>הפנתיאון</h3><p>הכיפה העתיקה המרשימה בעולם. כרטיס בתשלום.</p></div>
+      <div class="item"><h3>טרווי והמדרגות הספרדיות</h3><p>שתיהן בהליכה קצרה מהמלון. ללכת לפני 8:00 בבוקר או בלילה.</p></div>
+      <div class="item"><h3>קסטל סנט אנג'לו</h3><p>טרסה עם נוף לוותיקן ולטיבר, מושלם בשקיעה.</p></div>
+      <div class="item"><h3>המוזיאונים הקפיטוליניים</h3><p>הזאבה הרומית ומרפסת עם נוף מטורף לפורום.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="local">
+  <div class="wrap">
+    <h2>רומא המקומית</h2>
+    <p class="intro">שכונות ופינות שהתיירים מפספסים, ובחורף הן פחות עמוסות.</p>
+    <div class="grid">
+      <div class="item"><h3>מונטי</h3><p>השכונה הכי היפסטרית במרכז, עם ברים קטנים, חנויות וינטג' ופסיפסי הזהב של סנטה פרסדה.</p></div>
+      <div class="item"><h3>טרסטוורה</h3><p>סמטאות מרוצפות, אורות חג וטרטוריות. בבוקר יום ראשון יש את שוק הפשפשים Porta Portese.</p></div>
+      <div class="item"><h3>טסטצ'ו</h3><p>רובע האוכל של הרומאים: השוק המקורה, פיצה דה רמו ובית הקברות הלא־קתולי ליד הפירמידה.</p></div>
+      <div class="item"><h3>אוסטיינזה וגרבטלה</h3><p>אמנות רחוב, תחנת הכוח Centrale Montemartini עם פסלים רומיים בין טורבינות, ושכונת גנים משנות ה־20.</p></div>
+      <div class="item"><h3>רובע קופדה</h3><p>רובע קטן בסגנון ארט נובו פנטסטי, עם מזרקת הצפרדעים. הליכה של חצי שעה מסביב.</p></div>
+      <div class="item"><h3>חור המנעול באוונטינו</h3><p>מבט על כיפת פטרוס דרך חור מנעול, ומיד לידו גן התפוזים עם תצפית לשקיעה.</p></div>
+      <div class="item"><h3>Vicus Caprarius</h3><p>"עיר המים", שרידי רובע רומי מתחת לרחוב, צעדים ספורים מטרווי.</p></div>
+      <div class="item"><h3>Galleria Sciarra</h3><p>חצר ארט נובו מצוירת ליד טרווי שכמעט אף אחד לא מכיר. בניין משרדים, לשמור על שקט.</p></div>
+      <div class="item"><h3>הדרך האפית</h3><p>ביום ראשון סגורה לתנועה. אופניים חשמליים, קטקומבות ופארק האקוודוקטים.</p></div>
+      <div class="item"><h3>הקריפטה של הקפוצ'ינים</h3><p>כנסייה מעוטרת בעצמות 4,000 נזירים, ב־Via Veneto ליד המלון. ב־22.12 יש שם קונצרט בארוק.</p></div>
+      <div class="item"><h3>Palazzo Doria Pamphilj</h3><p>ארמון עם גלריה פרטית מדהימה על Via del Corso, ריק יחסית.</p></div>
+      <div class="item"><h3>החתולים של Torre Argentina</h3><p>מקלט של יותר ממאה חתולים בין חורבות המקום שבו נרצח יוליוס קיסר.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="food">
+  <div class="wrap">
+    <h2>אוכל: מקומי וטרנדי</h2>
+    <p class="intro">ארבע המנות הרומאיות שחובה לטעום: קרבונרה, קאצ'ו א פפה, אמטריצ'אנה וגריצ'ה. בחורף גם ארטישוק ונקניקים. ההמלצות כאן הן שילוב של מה שמצאתי ברשת (Time Out, Romeing, Mr & Mrs Smith) ושל הניסיון שלי.</p>
+
+    <div class="subhead">טרטוריות קלאסיות</div>
+    <div class="grid">
+      <div class="item"><h3>Da Enzo al 29</h3><p class="meta">טרסטוורה · €30 עד 50 לאדם</p><p>קרבונרה, ארטישוק, טירמיסו. לא לוקחים הזמנות: להגיע חצי שעה לפני הפתיחה. סגור בשני.</p><div class="tags"><span class="tag">קלאסי</span><span class="tag x">תור</span></div></div>
+      <div class="item"><h3>Felice a Testaccio</h3><p class="meta">טסטצ'ו · €30 עד 40</p><p>הקאצ'ו א פפה המפורסם, מעורבב ליד השולחן. סגור בראשון.</p><div class="tags"><span class="tag">קלאסי</span></div></div>
+      <div class="item"><h3>Da Cesare al Casaletto</h3><p class="meta">מונטוורדה, טראם 8 · €30 עד 40</p><p>ניוקי מטוגנים ברוטב קאצ'ו א פפה ופלטת פריטי. המקומיים מתים עליו. סגור בשני.</p><div class="tags"><span class="tag">קלאסי</span><span class="tag g">מקומי</span></div></div>
+      <div class="item"><h3>Gnocco, Osteria alla Scrofa</h3><p class="meta">ליד פיאצה נבונה · 06 59872957</p><p>ניוקי בשלוש גרסאות: מטוגן, תפוחי אדמה וסולת.</p></div>
+      <div class="item"><h3>Trattoria Pennestri</h3><p class="meta">אוסטיינזה · בערך €40</p><p>מטבח עונתי מעודן ורשימת יינות בכוס. ג' עד ש', להתקשר מראש.</p></div>
+      <div class="item"><h3>Armando al Pantheon</h3><p class="meta">ליד הפנתיאון · המלצה שלי</p><p>מוסד משפחתי משנת 1961, אמטריצ'אנה וגריצ'ה. להזמין שבועות מראש.</p></div>
+    </div>
+
+    <div class="subhead">הדור החדש: ניאו־טרטוריות וטרנדי</div>
+    <div class="grid">
+      <div class="item"><h3>Retrobottega</h3><p class="meta">גג מלון Rhinoceros, ליד הפורום</p><p>עבר לגג באפריל 2026. מנות אוונגרד ושולחן חברתי משותף, עם נוף על העיר העתיקה.</p><div class="tags"><span class="tag g">חדש</span><span class="tag">ערב מיוחד</span></div></div>
+      <div class="item"><h3>SantoPalato</h3><p class="meta">אפיו־לטינו</p><p>מטבח רומאי־אברוצי, קרבונרה קלילה ואיברים פנימיים. מעל 800 יינות. להזמין מראש.</p><div class="tags"><span class="tag g">טרנדי</span></div></div>
+      <div class="item"><h3>Mazzo</h3><p class="meta">סן לורנצו · 06 69420455</p><p>בר יין קטן עם מנות לחלוק: לשון צלויה, גריצ'ה פריכה ואמטריצ'אנה עם בצל.</p><div class="tags"><span class="tag g">טרנדי</span></div></div>
+      <div class="item"><h3>Osteria Chiari</h3><p class="meta">Via del Gazometro 13, אוסטיינזה</p><p>נפתח ב־2024. בישול בתנור עצים וקנלוני בשר. מושלם לפני Art Is Light שבאותו רחוב.</p><div class="tags"><span class="tag g">חדש</span></div></div>
+      <div class="item"><h3>Tribuna Campitelli</h3><p class="meta">הגטו היהודי · 06 96007084</p><p>ארמון מהמאה ה־16, מטבח רומאי עונתי, בר קוקטיילים ומרפסת.</p><div class="tags"><span class="tag g">חדש</span></div></div>
+      <div class="item"><h3>Piatto Romano</h3><p class="meta">טסטצ'ו</p><p>טרטוריה שמתמקדת בירקות, טלה וקאצ'ו א פפה מעודכן.</p></div>
+      <div class="item"><h3>Stecca</h3><p class="meta">גרבטלה · 06 01906053</p><p>נפתח בסתיו 2025, 35 מקומות, תפריט שמשתנה כל יום. להזמין.</p><div class="tags"><span class="tag g">חדש</span></div></div>
+      <div class="item"><h3>Romane</h3><p class="meta">פראטי, ליד הוותיקן · €30 עד 40</p><p>של סטפנו קאלגרי, ממציא הטרפיצינו. פתוח כל יום, מעולה אחרי הוותיקן.</p></div>
+    </div>
+
+    <div class="subhead">פיצה, אוכל רחוב וג'לטו</div>
+    <div class="grid">
+      <div class="item"><h3>Pizzeria Da Remo</h3><p class="meta">טסטצ'ו · €10 עד 15</p><p>פיצה רומאית דקה וחרוכה וסופלי. בלי הזמנות, ג' עד א' מ־19:00.</p></div>
+      <div class="item"><h3>Seu Pizza Illuminati</h3><p class="meta">מונטוורדה · €20</p><p>פיצה נפוליטנית יצירתית בעיצוב ניאון. להזמין.</p><div class="tags"><span class="tag g">טרנדי</span></div></div>
+      <div class="item"><h3>La Gatta Mangiona</h3><p class="meta">מונטוורדה</p><p>בצק בהתססה של 72 שעות. להזמין מראש.</p></div>
+      <div class="item"><h3>Antico Forno Roscioli</h3><p class="meta">ליד קמפו דה פיורי</p><p>פיצה בחיתוך מ־1972. להגיע מוקדם.</p></div>
+      <div class="item"><h3>Trapizzino</h3><p class="meta">כמה סניפים · המלצה שלי</p><p>כיס פיצה משולש ממולא בתבשילים רומאיים. ארוחת צהריים מהירה ומושלמת.</p></div>
+      <div class="item"><h3>ג'לטו</h3><p class="meta">המלצות שלי</p><p>Fatamorgana (טעמים לא שגרתיים), Otaleg (טרסטוורה), Gelateria del Teatro (ליד נבונה).</p></div>
+      <div class="item"><h3>שוק טסטצ'ו</h3><p class="meta">המלצה שלי · ב' עד ש' בבוקר</p><p>דוכני אוכל מקומי מקורים, כריכי בשר מבושל וסופלי.</p></div>
+    </div>
+
+    <div class="subhead">אפריטיבו וקוקטיילים</div>
+    <div class="grid">
+      <div class="item"><h3>Blackmarket Hall</h3><p class="meta">מונטי</p><p>ספות וינטג', קוקטיילים ומוזיקה חיה.</p></div>
+      <div class="item"><h3>Rooftop Spritzeria Monti</h3><p class="meta">מונטי</p><p>שפריץ על גג.</p></div>
+      <div class="item"><h3>Stravinskij Bar, Hotel de Russie</h3><p class="meta">ליד פיאצה דל פופולו · המלצה שלי</p><p>חצר קלאסית יוקרתית, 10 דקות מהמלון. אפריטיבו של פעם בחיים.</p></div>
+      <div class="item"><h3>Masa Rooftop</h3><p class="meta">Hotel Major</p><p>אפריטיבו עם טוויסט מזרח־תיכוני.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tips">
+  <div class="wrap">
+    <h2>טיפים פרקטיים</h2>
+    <div class="grid">
+      <div class="item"><h3>מזג אוויר</h3><p>בין 3° ל־12°, לפעמים גשם ורוח. מעיל חם, נעליים אטומות ומטריה קטנה.</p></div>
+      <div class="item"><h3>אור יום</h3><p>זריחה ב־7:30 ושקיעה ב־16:40. לתכנן את האתרים הפתוחים לבוקר, ולשמור את הערבים לשווקים ולאורות.</p></div>
+      <div class="item"><h3>סגירות בתאריכים</h3><ul class="plain"><li>מוזיאוני הוותיקן סגורים בראשון 20.12, ובשני 21.12 עד 13:00</li><li>גלריה בורגזה ורוב המוזיאונים העירוניים סגורים בשני 21.12</li><li>הרבה טרטוריות סגורות בראשון או בשני</li></ul></div>
+      <div class="item"><h3>להזמין עכשיו</h3><ul class="plain"><li>קולוסיאום וגלריה בורגזה</li><li>מוזיאוני הוותיקן</li><li>Armando, SantoPalato, Retrobottega</li><li>קונצרט, אם מתאים</li></ul></div>
+      <div class="item"><h3>תחבורה</h3><p>מטרו A מ־Spagna מגיע לוותיקן (Ottaviano) ולטרמיני. אפשר לשלם בכרטיס אשראי ישירות בשער. מונית מהשדה לעיר במחיר קבוע.</p></div>
+      <div class="item"><h3>עומסים</h3><p>18 עד 22 בדצמבר עמוס במידה. הלחץ האמיתי מתחיל ב־23.12, אז אתם בזמן טוב.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="wrap">
+    <p>נבנה ב־23 בנובמבר 2026. המסלול היומי והמפה עודכנו ב־13 בדצמבר 2026. מומלץ לאשר שעות ומחירים באתר הרשמי לפני הזמנה.</p>
+    <p>מקורות: <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a> (מרחקים וזמנים) · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> (קווי הרחובות) · <a href="https://turismoroma.it/en/hospitality/code-hotel-0" target="_blank" rel="noopener">Turismo Roma</a> · <a href="https://www.romaoperaomnia.com/concerts-in-rome/december-2026" target="_blank" rel="noopener">Roma Opera Omnia</a> · <a href="https://www.wantedinrome.com/whatson/best-things-to-do-in-rome-in-december-2026.html" target="_blank" rel="noopener">Wanted in Rome</a> · <a href="https://www.fanpage.it/roma/mercatini-e-villaggi-di-natale-2026-a-roma-e-nel-lazio-date-e-programma-degli-eventi-natalizi-piu-belli/" target="_blank" rel="noopener">Fanpage</a> · <a href="https://www.funweek.it/roma-news-curiosita-eventi/roma-natale-pattinare-ghiaccio-mappa-piste-pattinaggio" target="_blank" rel="noopener">Funweek</a> · <a href="https://www.tourist-in-rom.com/en/rome-christmas/" target="_blank" rel="noopener">Tourist in Rome</a> · <a href="https://www.insideoutitaly.com/blog/christmas-rome" target="_blank" rel="noopener">Inside Out Italy</a> · <a href="https://www.museos.com/en/rome/exhibitions-in-rome/" target="_blank" rel="noopener">Museos</a> · <a href="https://www.fhhotelgroup.it/blog/cosa-fare-roma-dicembre/" target="_blank" rel="noopener">FH55</a> · <a href="https://www.romeing.it/top-restaurants-in-rome-in-2026/" target="_blank" rel="noopener">Romeing</a> · <a href="https://www.mrandmrssmith.com/editorial/food-drink/romes-new-trattorias-guide" target="_blank" rel="noopener">Mr &amp; Mrs Smith</a> · <a href="https://www.timeout.com/rome/restaurants/best-restaurants-in-rome" target="_blank" rel="noopener">Time Out</a> · <a href="https://www.roughguides.com/italy/best-places-to-get-off-the-tourist-trail-in-rome/" target="_blank" rel="noopener">Rough Guides</a></p>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="extras.js"></script>
+<script src="city.js"></script>
+<script src="map2d.js"></script>
+<script src="plan.js"></script>
+</body>
+</html>
