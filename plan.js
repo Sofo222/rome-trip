@@ -786,7 +786,7 @@ function applyView(v) {
     Map2D.stop();
     $("playTx").textContent = "סיור אוטומטי"; $("playIc").textContent = "▶";
     if (viewer) { viewer.useDefaultRenderLoop = true; if (S.mode !== "fly") { S.i = -99; goTo(wantI); } updateDock(); }
-    else { const saved = window.ROME3D_TOKEN || store.get("rome3d-token"); if (DEMO || saved) start3D(DEMO ? null : saved); else $("gate").hidden = false; }
+    else { const saved = (window.ROME3D_TOKEN || store.get("rome3d-token") || "").replace(/[^\x21-\x7E]/g, ""); if (DEMO || saved) start3D(DEMO ? null : saved); else $("gate").hidden = false; }
   }
 }
 document.querySelectorAll(".viewsw button").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); if (b.dataset.v !== VIEW || !$("mapbox").classList.contains("v" + VIEW)) setView(b.dataset.v, true); }));
@@ -883,7 +883,11 @@ async function start3D(token) {
     console.error(e);
     if (viewer) { viewer.destroy(); viewer = null; }
     $("loading").hidden = true; $("gate").hidden = false;
-    $("gateMsg").textContent = "הטעינה נכשלה. כדאי לבדוק שהטוקן נכון, ושהנכס Google Photorealistic 3D Tiles נוסף לחשבון ב־Cesium ion.";
+    const raw = String((e && (e.message || e.statusCode)) || e || "");
+    const auth = /401|403|unauthori|forbidden|invalid.*token|access token|referer|referrer|API key|PERMISSION_DENIED/i.test(raw) || (e && (e.statusCode === 401 || e.statusCode === 403));
+    $("gateMsg").textContent = auth
+      ? "השרת דחה את הטוקן מהכתובת הזאת. אם הגבלת אותו לכתובות מסוימות, צריך להוסיף בדיוק את " + location.origin + " (ב־Cesium ion תחת Allowed URLs, או ב־Google Cloud תחת Website restrictions כ־" + location.origin + "/*)."
+      : "התלת־ממד לא נטען במכשיר הזה. הפירוט: " + raw.slice(0, 160);
     return false;
   }
   $("loading").hidden = true;
@@ -896,7 +900,7 @@ $("gate").hidden = true;
 selectDay(d0);
 setView(VIEW);
 $("gate").onsubmit = async (e) => {
-  e.preventDefault(); const v = $("token").value.trim(); if (!v) return;
+  e.preventDefault(); const v = $("token").value.replace(/[^\x21-\x7E]/g, ""); if (!v) return;
   store.set("rome3d-token", v);
   if (!(await start3D(v))) store.set("rome3d-token", "");
 };
