@@ -890,7 +890,7 @@ async function start3D(token) {
       : "התלת־ממד לא נטען במכשיר הזה. הפירוט: " + raw.slice(0, 160);
     return false;
   }
-  $("loading").hidden = true;
+  $("loading").hidden = true; $("mapbox").classList.add("ready3d");
   if (VIEW !== "3d") viewer.useDefaultRenderLoop = false;
   selectDay(PLAN.indexOf(S.P));
   return true;

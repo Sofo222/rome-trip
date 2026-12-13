@@ -65,7 +65,7 @@
 .gate[hidden]{display:none}
 .gate label{font-size:.9rem;color:var(--muted)}
 .gate .row{display:flex;gap:8px}
-.gate input{flex:1;font:inherit;font-size:.9rem;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--line);direction:ltr}
+.gate input{flex:1;font:inherit;font-size:16px;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--line);direction:ltr}
 .gate .ghost{font-size:.8rem;color:var(--muted)}
 .gate .msg{color:var(--red);font-size:.85rem}
 .loading[hidden]{display:none}
@@ -192,3 +192,5 @@ main h2::after{content:"";display:block;width:56px;height:4px;margin-top:10px;bo
 .compass #needle{width:30px;height:30px;transition:transform .08s linear}
 .mapbox.v2d .compass{display:none}
 @media(max-width:900px){.compass{top:108px;left:8px}.compass button{width:36px;height:36px;font-size:18px}.compass #needle{width:26px;height:26px}}
+
+.mapbox:not(.ready3d) .compass{display:none}
