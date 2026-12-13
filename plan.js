@@ -786,7 +786,7 @@ function applyView(v) {
     Map2D.stop();
     $("playTx").textContent = "סיור אוטומטי"; $("playIc").textContent = "▶";
     if (viewer) { viewer.useDefaultRenderLoop = true; if (S.mode !== "fly") { S.i = -99; goTo(wantI); } updateDock(); }
-    else { const saved = (window.ROME3D_TOKEN || store.get("rome3d-token") || "").replace(/[^\x21-\x7E]/g, ""); if (DEMO || saved) start3D(DEMO ? null : saved); else $("gate").hidden = false; }
+    else { const saved = cleanToken(window.ROME3D_TOKEN || store.get("rome3d-token") || ""); if (DEMO || saved) start3D(DEMO ? null : saved); else $("gate").hidden = false; }
   }
 }
 document.querySelectorAll(".viewsw button").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); if (b.dataset.v !== VIEW || !$("mapbox").classList.contains("v" + VIEW)) setView(b.dataset.v, true); }));
@@ -891,6 +891,15 @@ async function diagnoseToken(token) {
     return "תשובה לא צפויה מ־Cesium ion: " + r.status + " " + m.trim();
   } catch (x) { return "אין חיבור ל־Cesium ion מהמכשיר הזה (" + (x && x.message || x) + ")."; }
 }
+// pasted text can hold the token several times, or extra words around it: keep one clean token
+function cleanToken(t) {
+  t = String(t || "").replace(/[^\x21-\x7E]/g, "");
+  if (/^AIza/.test(t)) return t.slice(0, 39);
+  const m = t.match(/eyJhbGciOi[\w-]*\.[\w-]+\.[\w-]{43}/g) || t.match(/eyJ[\w-]+\.[\w-]+\.[\w-]{43}/g);
+  return m ? m[m.length - 1] : t;
+}
+$("token").addEventListener("focus", (e) => e.target.select());
+$("token").addEventListener("paste", (e) => { const d = e.clipboardData && e.clipboardData.getData("text"); if (d) { e.preventDefault(); e.target.value = cleanToken(d); } });
 async function start3D(token) {
   $("gate").hidden = true; $("loading").hidden = false;
   try { await initViewer(token); }
@@ -913,7 +922,7 @@ $("gate").hidden = true;
 selectDay(d0);
 setView(VIEW);
 $("gate").onsubmit = async (e) => {
-  e.preventDefault(); const v = $("token").value.replace(/[^\x21-\x7E]/g, ""); if (!v) return;
+  e.preventDefault(); const v = cleanToken($("token").value); $("token").value = v; if (!v) return;
   store.set("rome3d-token", v);
   if (!(await start3D(v))) store.set("rome3d-token", "");
 };
