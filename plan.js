@@ -353,6 +353,9 @@ function updateOverlay() {
     if (c) { const h = C.Cartographic.fromCartesian(c).height; if (h > 20 && h < 250) { heights[p.s.k] = h; p.pos = cart(p.s.ll[0], p.s.ll[1], h + 12); } }
   });
   const boxes = [];
+  const cw = viewer.canvas.clientWidth, top = PHONE ? 104 : 112; // keep clear of the map header and switch
+  // the photo card counts as taken space
+  if (!$("polaroid").hidden && phBox) boxes.push(phBox);
   // current pin first, then stars, then the rest: simple collision hiding
   const order = pins.map((p, i) => i).sort((a, b) => (b === S.i) - (a === S.i) || (pins[b].s.star ? 1 : 0) - (pins[a].s.star ? 1 : 0) || a - b);
   order.forEach((i) => {
@@ -364,10 +367,14 @@ function updateOverlay() {
     if (hideDup && !isCur) { p.el.classList.add("hid"); return; }
     const w = place(p.el, p.pos, "calc(-100% - 8px)");
     if (!w) return;
-    if (w.y < 70 && !isCur) { p.el.classList.add("hid"); return; }
     if (!p.bw || p.cw !== isCur) { p.bw = p.el.offsetWidth || 120; p.bh = p.el.offsetHeight || 34; p.cw = isCur; }
     const bw = p.bw, bh = p.bh;
-    const box = [w.x - bw / 2, w.y - bh - 8, w.x + bw / 2, w.y - 8];
+    let box = [w.x - bw / 2, w.y - bh - 8, w.x + bw / 2, w.y - 8];
+    if (!isCur && (box[1] < top || box[0] < 4 || box[2] > cw - 4)) { p.el.classList.add("hid"); return; } // cut by the edge or under the header
+    if (isCur) { // the current stop: nudge it inside the map instead of letting it be cut
+      const dx = Math.max(6 - box[0], 0) + Math.min(cw - 6 - box[2], 0), dy = Math.max(top - box[1], 0);
+      if (dx || dy) { p.el.style.transform += ` translate(${Math.round(dx)}px,${Math.round(dy)}px)`; box = [box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]; }
+    }
     const hit = boxes.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]));
     p.el.classList.toggle("hid", hit && !isCur);
     if (!hit || isCur) boxes.push(box);
@@ -832,11 +839,20 @@ function showTitle(s) {
   photo(s.k).then((p) => {
     if (tok !== photoTok || !p) return;
     const img = new Image();
-    img.onload = () => { if (tok !== photoTok) return; ph.innerHTML = ""; ph.append(img); ph.insertAdjacentHTML("beforeend", `<span>${esc(s.m || s.n)}</span>`); ph.hidden = false; };
+    img.onload = () => { if (tok !== photoTok) return; ph.innerHTML = ""; ph.append(img); ph.insertAdjacentHTML("beforeend", `<span>${esc(s.m || s.n)}</span>`); ph.hidden = false; measurePhoto(); };
     img.src = p.src;
   });
 }
 
+// the photo card: tap to enlarge / shrink; its box keeps stop labels from hiding under it
+let phBox = null;
+function measurePhoto() {
+  const ph = $("polaroid"); if (ph.hidden || !viewer) { phBox = null; return; }
+  const r = ph.getBoundingClientRect(), g = viewer.canvas.getBoundingClientRect();
+  phBox = [r.left - g.left - 4, r.top - g.top - 4, r.right - g.left + 4, r.bottom - g.top + 4];
+}
+$("polaroid").addEventListener("click", () => { $("polaroid").classList.toggle("big"); setTimeout(measurePhoto, 340); });
+addEventListener("resize", () => setTimeout(measurePhoto, 200));
 function selectDay(di) {
   const P = PLAN[di]; S.P = P; S.i = 0; S.started = true; S.legDrawn = P.legs.map(() => 0); walkedShown = 0;
   store.set("rome3d-day", di);

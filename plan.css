@@ -199,3 +199,11 @@ main h2::after{content:"";display:block;width:56px;height:4px;margin-top:10px;bo
 @keyframes cbob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
 @media(max-width:900px){.couple{width:52px;height:54px;margin:-50px 0 0 -26px}.couple.stand .cp{transform:translate(32px,14px)}}
 @media(prefers-reduced-motion:reduce){.couple.walk img.f1{display:none}.couple.walk img.f0{animation:none}}
+
+/* stop photo: small by default, tap to enlarge / shrink */
+#polaroid{width:132px;top:112px;cursor:zoom-in;transition:width .3s ease;-webkit-tap-highlight-color:transparent}
+#polaroid.big{width:300px;cursor:zoom-out}
+#polaroid span{font-size:.72rem}
+@media(max-width:900px){#polaroid{width:86px;top:100px;padding:4px 4px 5px;border-radius:9px}#polaroid.big{width:min(230px,60vw)}#polaroid span{font-size:.62rem;margin-top:2px}}
+/* phones: other stops show just their number, the current stop keeps its name */
+@media(max-width:900px){.pin:not(.cur) span{display:none}.pin:not(.cur){padding:3px}.pin.cur{font-size:15px;padding:5px 12px 5px 6px}}
