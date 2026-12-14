@@ -125,6 +125,7 @@ function hOf(k) { return heights[k] ?? GROUND; }
 function cart(lat, lng, h) { return C.Cartesian3.fromDegrees(lng, lat, h); }
 
 // weak connection (or data saver on): stream coarser tiles
+const PHONE = matchMedia("(max-width: 900px)").matches || /iPhone|iPad|Android/.test(navigator.userAgent);
 const SLOWNET = (() => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ""))); })();
 async function initViewer(token) {
   if (token) {
@@ -163,10 +164,10 @@ async function initViewer(token) {
       foveatedScreenSpaceError: true, cullRequestsWhileMoving: true, cullRequestsWhileMovingMultiplier: 30,
       preloadFlightDestinations: true,
       // skip in-between levels: reach a sharp view with far fewer downloads
-      skipLevelOfDetail: true, baseScreenSpaceError: 1024, skipScreenSpaceErrorFactor: 16, skipLevels: 1,
-      immediatelyLoadDesiredLevelOfDetail: false, loadSiblings: false,
-      // keep what was already downloaded, so going back to a stop does not fetch it again
-      cacheBytes: (matchMedia("(max-width: 900px)").matches ? 256 : 1536) * 1024 * 1024, maximumCacheOverflowBytes: (matchMedia("(max-width: 900px)").matches ? 128 : 512) * 1024 * 1024,
+      // desktop: skip in-between levels and keep a big cache. Phones: Cesium defaults (skipping leaves blurry, stretched tiles there)
+      ...(PHONE ? {} : { skipLevelOfDetail: true, baseScreenSpaceError: 1024, skipScreenSpaceErrorFactor: 16, skipLevels: 1,
+        immediatelyLoadDesiredLevelOfDetail: false, loadSiblings: false,
+        cacheBytes: 1536 * 1024 * 1024, maximumCacheOverflowBytes: 512 * 1024 * 1024 }),
     });
     scene.primitives.add(tileset);
   }
@@ -378,9 +379,14 @@ function updateOverlay() {
   });
   dot.classList.remove("on");
   const st = S.P.stops[S.i];
-  if (S.dotPos) { couple.className = "couple on walk"; place(couple, S.dotPos, null); }
-  else if ((S.mode === "orbit" || S.mode === "free") && st) { couple.className = "couple on stand"; place(couple, cart(st.ll[0], st.ll[1], hOf(st.k)), null); }
-  else couple.className = "couple";
+  // only touch the class when it changes: rewriting it every frame forces a style pass on iPhone
+  let cc = "couple";
+  if (S.dotPos) { cc = "couple on walk"; place(couple, S.dotPos, null); }
+  else if ((S.mode === "orbit" || S.mode === "free") && st) {
+    if (!st._cp) st._cp = cart(st.ll[0], st.ll[1], hOf(st.k));
+    cc = "couple on stand"; place(couple, st._cp, null);
+  }
+  if (couple.className !== cc) couple.className = cc;
 }
 
 // (pin heights come from one sampleHeightMostDetailed call per day: no picking in the render loop)
@@ -405,7 +411,7 @@ function reportError(e) {
 function tickInner() {
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
   // while the camera travels, ask for coarser tiles: less work per frame, smoother motion; full detail on arrival
-  if (tileset) { const moving = S.mode === "fly"; if (moving !== S.wasMoving) { S.wasMoving = moving; tileset.maximumScreenSpaceError = (SLOWNET ? 40 : 24) * (moving ? 1.8 : 1); } }
+  if (tileset) { const moving = S.mode === "fly"; if (moving !== S.wasMoving) { S.wasMoving = moving; tileset.maximumScreenSpaceError = (SLOWNET ? 40 : 24) * (moving && !PHONE ? 1.5 : 1); } }
   const t = now / 1000;
   routePrims.forEach((l) => l.forEach((r) => (r.mat.uniforms.time = t)));
   if (S.mode === "fly" && S.flight && S.flight.chase) {

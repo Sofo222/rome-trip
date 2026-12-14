@@ -187,16 +187,15 @@ main h2::after{content:"";display:block;width:56px;height:4px;margin-top:10px;bo
 
 
 /* the two of us on the map */
-.couple{position:absolute;left:0;top:0;width:66px;height:69px;margin:-64px 0 0 -33px;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform;z-index:1}
+.couple{position:absolute;left:0;top:0;width:66px;height:69px;margin:-64px 0 0 -33px;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform;z-index:1;contain:layout style}
 .couple.on{opacity:1}
-.couple .cp{position:absolute;inset:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.couple .cp{position:absolute;inset:0}
 .couple img{position:absolute;inset:0;width:100%;height:100%;display:none}
 .couple.walk img.f0,.couple.walk img.f1{display:block;animation:cstep .44s steps(1) infinite}
 .couple.walk img.f1{animation-delay:-.22s}
-.couple.walk .cp{animation:cbob .22s ease-in-out infinite alternate}
 .couple.stand img.f2{display:block}
 .couple.stand .cp{transform:translate(40px,16px)}
 @keyframes cstep{0%{opacity:1}50%{opacity:0}}
 @keyframes cbob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
 @media(max-width:900px){.couple{width:52px;height:54px;margin:-50px 0 0 -26px}.couple.stand .cp{transform:translate(32px,14px)}}
-@media(prefers-reduced-motion:reduce){.couple.walk img.f1{display:none}.couple.walk img.f0{animation:none}.couple.walk .cp{animation:none}}
+@media(prefers-reduced-motion:reduce){.couple.walk img.f1{display:none}.couple.walk img.f0{animation:none}}
