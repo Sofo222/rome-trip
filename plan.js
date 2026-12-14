@@ -124,6 +124,8 @@ const heights = {}; // stop key → sampled ellipsoid height
 function hOf(k) { return heights[k] ?? GROUND; }
 function cart(lat, lng, h) { return C.Cartesian3.fromDegrees(lng, lat, h); }
 
+// weak connection (or data saver on): stream coarser tiles
+const SLOWNET = (() => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ""))); })();
 async function initViewer(token) {
   if (token) {
     if (/^AIza/.test(token)) C.GoogleMaps.defaultApiKey = token;
@@ -156,60 +158,27 @@ async function initViewer(token) {
   await C.GroundPolylinePrimitive.initializeTerrainHeights();
   if (!DEMO) {
     tileset = await C.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder: true }, {
-      maximumScreenSpaceError: 24,          // a bit less detail per tile → far fewer tiles to stream
+      maximumScreenSpaceError: SLOWNET ? 40 : 24,          // a bit less detail per tile → far fewer tiles to stream
       dynamicScreenSpaceError: true, dynamicScreenSpaceErrorDensity: 0.0012, dynamicScreenSpaceErrorFactor: 30, // far-away city (near the horizon) loads coarse
       foveatedScreenSpaceError: true, cullRequestsWhileMoving: true, cullRequestsWhileMovingMultiplier: 30,
-      preloadFlightDestinations: true, skipLevelOfDetail: false,
+      preloadFlightDestinations: true,
+      // skip in-between levels: reach a sharp view with far fewer downloads
+      skipLevelOfDetail: true, baseScreenSpaceError: 1024, skipScreenSpaceErrorFactor: 16, skipLevels: 1,
+      immediatelyLoadDesiredLevelOfDetail: false, loadSiblings: false,
+      // keep what was already downloaded, so going back to a stop does not fetch it again
+      cacheBytes: (matchMedia("(max-width: 900px)").matches ? 256 : 1536) * 1024 * 1024, maximumCacheOverflowBytes: (matchMedia("(max-width: 900px)").matches ? 128 : 512) * 1024 * 1024,
     });
     scene.primitives.add(tileset);
   }
-  camera.setView({ destination: C.Cartesian3.fromDegrees(12.0, 30.0, 9.0e6) });
+  camera.setView({ destination: C.Cartesian3.fromDegrees(12.4823, 41.8760, 2600), orientation: { heading: 0, pitch: C.Math.toRadians(-55), roll: 0 } }); // start over Rome, not from space: far fewer tiles
   scene.preRender.addEventListener(tick);
   // the user grabs the camera → stop orbit + autoplay
   const el = viewer.canvas;
   const grab = () => { if (S.mode === "orbit" || S.mode === "fly") userTakeover(); else if (S.mode === "street" && S.street) S.street.ready = false; };
   el.addEventListener("pointerdown", grab); el.addEventListener("wheel", grab, { passive: true });
   S.grab = grab;
-  scene.postRender.addEventListener(() => { const h = Math.round(C.Math.toDegrees(camera.heading)); if (h !== S.needleH) { S.needleH = h; $("needle").style.transform = `rotate(${-h}deg)`; } });
 }
 
-// spin the whole map around the point in the middle of the screen (like Google Earth)
-let spinAnim = null;
-function spinCenter() {
-  const cv = viewer.canvas, c = new C.Cartesian2(cv.clientWidth / 2, cv.clientHeight / 2);
-  let p = null;
-  try { if (scene.pickPositionSupported) p = scene.pickPosition(c); } catch (e) {}
-  if (!p) { const ray = camera.getPickRay(c); const hit = ray && C.IntersectionTests.rayEllipsoid(ray, C.Ellipsoid.WGS84); if (hit) p = C.Ray.getPoint(ray, hit.start); }
-  return p;
-}
-function spin(deltaDeg, toNorth) {
-  if (!viewer || VIEW !== "3d") return;
-  if (S.grab) S.grab();
-  const target = spinCenter(); if (!target) return;
-  const r = C.Cartesian3.distance(camera.position, target);
-  const h0 = camera.heading, p0 = camera.pitch;
-  let dh = toNorth ? -h0 : C.Math.toRadians(deltaDeg);
-  if (toNorth && dh < -Math.PI) dh += 2 * Math.PI;
-  if (toNorth && dh > Math.PI) dh -= 2 * Math.PI;
-  const t0 = performance.now(), ms = 450, me = {};
-  spinAnim = me;
-  const step = () => {
-    if (spinAnim !== me) return;
-    const u = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - u, 3);
-    camera.lookAt(target, new C.HeadingPitchRange(h0 + dh * e, p0, r));
-    camera.lookAtTransform(C.Matrix4.IDENTITY);
-    if (u < 1) requestAnimationFrame(step); else spinAnim = null;
-  };
-  step();
-}
-$("rotL").onclick = () => spin(-45);
-$("rotR").onclick = () => spin(45);
-$("north").onclick = () => spin(0, true);
-addEventListener("keydown", (e) => {
-  if (VIEW !== "3d" || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
-  const k = e.key.toLowerCase();
-  if (k === "q" || k === "/") spin(-30); else if (k === "e" || k === "ק") spin(30); else if (k === "n" || k === "מ") spin(0, true);
-});
 
 async function sampleHeights(P) {
   if (DEMO || !tileset) return;
@@ -339,7 +308,7 @@ function buildOverlay(P) {
     const el = document.createElement("div");
     el.className = "pin" + (s.star ? " fav" : "");
     el.innerHTML = `<i>${s.k === "H" ? "⌂" : i + 1}</i><span>${esc(s.m || s.n)}</span>`;
-    el.onclick = () => (i === S.i && S.mode !== "fly" ? toggleStreet() : goTo(i, true));
+    el.onclick = () => { if (i === S.i && S.mode !== "fly") return toggleStreet(); wantI = i; wantT = performance.now(); ignoreUntil = performance.now() + 2500; markActive(i); goTo(i, true); if (cards[i]) focusCard(cards[i]); };
     el.title = "לחיצה על המקום הנוכחי: מבט מהרחוב";
     // repeated stop (hotel at start and end): show only one pin, the later one takes over when current
     const dup = seen[s.k] !== undefined; seen[s.k] = i;
@@ -527,7 +496,7 @@ function goTo(i, user) {
   const hp = new C.HeadingPitchRange(v.h - 0.35, v.p, v.r * 1.35);
   camera.flyToBoundingSphere(new C.BoundingSphere(v.center, 1), {
     offset: hp, duration: ms / 1000,
-    maximumHeight: adjacent ? Math.max(v.r * 1.4, Math.min(2200, d * 0.55 + 350)) : undefined,
+    maximumHeight: adjacent ? Math.max(v.r * 1.4, Math.min(2200, d * 0.55 + 350)) : Math.max(v.r * 1.6, Math.min(2800, C.Cartesian3.distance(camera.position, v.center) * 0.45 + 400)), // stay low: a high arc streams the whole city
     easingFunction: C.EasingFunction.CUBIC_IN_OUT,
     complete: () => arrive(i, v),
     cancel: () => {},
@@ -835,7 +804,7 @@ function updateDock() {
   // keep the list in step when the tour moves by itself
   if (S.playing) {
     const c = cards[S.i];
-    if (c) { ignoreUntil = performance.now() + 1500; wantI = S.i; focusCard(c); }
+    if (c) { ignoreUntil = performance.now() + 2500; wantI = S.i; focusCard(c); }
   }
 }
 let photoTok = 0;

@@ -184,13 +184,4 @@ main h2::after{content:"";display:block;width:56px;height:4px;margin-top:10px;bo
 }
 @media(min-width:901px){.mapbox .map-head{top:64px}}
 
-/* compass + rotate buttons (3D only) */
-.compass{direction:ltr;position:absolute;z-index:19;left:12px;top:118px;display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
-.compass button{width:40px;height:40px;border:0;border-radius:50%;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--ink);display:grid;place-items:center;padding:0}
-.compass button:hover{background:#f4ecdc}
-.compass #north{background:#fbf6ea;border:1px solid #e3d6b8}
-.compass #needle{width:30px;height:30px;transition:transform .08s linear}
-.mapbox.v2d .compass{display:none}
-@media(max-width:900px){.compass{top:108px;left:8px}.compass button{width:36px;height:36px;font-size:18px}.compass #needle{width:26px;height:26px}}
 
-.mapbox:not(.ready3d) .compass{display:none}
