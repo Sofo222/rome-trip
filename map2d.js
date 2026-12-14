@@ -22,7 +22,7 @@ function legend(){$("legend").innerHTML=cur===ALL?DAYS.filter(d=>d.seq).map((d,i
   `<span><i style="background:#c0392b"></i>הליכה</span><span><i style="background:#1f6f84"></i>מטרו או מונית</span><span><i style="background:#e8b04a"></i>מקום בתוכנית</span>`}
 
 /* ---------- 3D ---------- */
-let R,S,C,W,H,ready=false,groups=[],pins=[],walker,anim=null,daySpan=1500,BLD=null,bldMesh=null;
+let WALK=null,R,S,C,W,H,ready=false,groups=[],pins=[],walker,anim=null,daySpan=1500,BLD=null,bldMesh=null;
 const cam={tx:0,tz:0,dist:2600,az:0.4,el:1.2,ttx:0,ttz:0,tdist:2600,taz:0,tel:0.78};
 function initGL(){
   if(!window.THREE){$("m2dNoweb").style.display="grid";$("m2dLoading").style.display="none";return}
@@ -35,8 +35,9 @@ function initGL(){
   const sun=new THREE.DirectionalLight(0xfff1dc,0.65);sun.position.set(-1200,2600,1800);S.add(sun);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(30000,30000),new THREE.MeshLambertMaterial({color:0xe9e4d6}));
   ground.rotation.x=-Math.PI/2;S.add(ground);
-  walker=new THREE.Mesh(new THREE.SphereGeometry(13,20,14),new THREE.MeshBasicMaterial({color:0x1d2a24}));walker.visible=false;S.add(walker);
-  const halo=new THREE.Mesh(new THREE.RingGeometry(16,24,32),new THREE.MeshBasicMaterial({color:0xc0392b,side:THREE.DoubleSide,transparent:true,opacity:.9}));halo.rotation.x=-Math.PI/2;walker.add(halo);
+  // the two of us, drawn: two walking frames swapped while we walk
+  const tl=new THREE.TextureLoader();WALK=[tl.load("img/couple0.svg"),tl.load("img/couple1.svg")];
+  walker=new THREE.Sprite(new THREE.SpriteMaterial({map:WALK[0],depthTest:false,transparent:true}));walker.center.set(0.5,0.07);walker.renderOrder=999;walker.visible=false;S.add(walker);
   ready=true;bindControls();resize();new ResizeObserver(resize).observe(cv);requestAnimationFrame(loop);
   (window.CITY?Promise.resolve(window.CITY):fetch("city.json").then(r=>{if(!r.ok)throw 0;return r.json()})).then(buildCity).catch(()=>{$("m2dLoading").textContent="מפת העיר לא נטענה. המסלול עדיין מוצג."}).finally(()=>setTimeout(()=>$("m2dLoading").style.display="none",50));
 }
@@ -162,8 +163,9 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
     sp.sort((a,b)=>(b.userData.i===sel?100:0)+b.renderOrder-((a.userData.i===sel?100:0)+a.renderOrder));const placed=[];
     sp.forEach(o=>{const q=o.position.clone().project(C);const cx=(q.x+1)*W/2,cy=(1-q.y)*H/2;const hh=ph*o.userData.k,ww=hh*o.userData.ar;
       const r=[cx-ww/2-3,cy-hh/2-2,cx+ww/2+3,cy+hh/2+2];const hit=placed.some(p=>r[0]<p[2]&&r[2]>p[0]&&r[1]<p[3]&&r[3]>p[1]);o.visible=!hit;if(!hit)placed.push(r)})}
+  if(walker&&walker.visible){const h=C.position.distanceTo(walker.position)*sz*2.1;walker.scale.set(h*200/210,h,1);const fr=Math.floor(t/220)%2;if(walker.material.map!==WALK[fr]){walker.material.map=WALK[fr];walker.material.needsUpdate=true}}
   if(anim){const d=DAYS[cur];anim.t+=dt*anim.speed;const P=d.path;if(anim.t>=anim.len){anim=null;walker.visible=false;M2.onPlay(false)}
-    else{let j=0;while(j<anim.cum.length-1&&anim.cum[j+1]<anim.t)j++;const a=P[j],b=P[j+1]||a;const seg=(anim.cum[j+1]||anim.cum[j])-anim.cum[j]||1;const f=(anim.t-anim.cum[j])/seg;walker.position.lerpVectors(a,b,f);walker.position.y+=8;
+    else{let j=0;while(j<anim.cum.length-1&&anim.cum[j+1]<anim.t)j++;const a=P[j],b=P[j+1]||a;const seg=(anim.cum[j+1]||anim.cum[j])-anim.cum[j]||1;const f=(anim.t-anim.cum[j])/seg;walker.position.lerpVectors(a,b,f);walker.position.y+=4;
       cam.ttx+=(walker.position.x-cam.ttx)*0.05;cam.ttz+=(walker.position.z-cam.ttz)*0.05;
       const li=d.legIdx.find(l=>j>=l[0]&&j<l[1]);if(li&&sel!==li[2]){sel=li[2];if(M2.active)$("mapHead").innerHTML=headText();M2.onWalk(li[2])}}}
   if(M2.active)R.render(S,C)}

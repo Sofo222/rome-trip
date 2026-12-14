@@ -300,7 +300,7 @@ function setLegProgress(i, u, ahead) {
 
 /* ---------------- HTML overlay: pins, chips, dot ---------------- */
 const overlay = $("overlay");
-let pins = [], chips = [], dot = null;
+let pins = [], chips = [], dot = null, couple = null;
 function buildOverlay(P) {
   overlay.innerHTML = "";
   const seen = {};
@@ -324,6 +324,10 @@ function buildOverlay(P) {
     return { el, pos: cart(m[0], m[1], (hOf(l.a.k) + hOf(l.b.k)) / 2 + (l.parts.some((p) => p.kind === "arc") ? 60 : 8)), leg: l };
   });
   dot = document.createElement("div"); dot.className = "dot"; overlay.appendChild(dot);
+  // the two of us, walking the blue road (and waiting next to the stop)
+  couple = document.createElement("div"); couple.className = "couple";
+  couple.innerHTML = '<div class="cp"><img class="f0" src="img/couple0.svg" alt=""><img class="f1" src="img/couple1.svg" alt=""><img class="f2" src="img/couple2.svg" alt=""></div>';
+  overlay.appendChild(couple);
 }
 const scratch = new C.Cartesian2();
 function place(el, pos, dy) {
@@ -372,8 +376,11 @@ function updateOverlay() {
     c.el.classList.toggle("on", on);
     if (on) place(c.el, c.pos, "-50%");
   });
-  if (S.dotPos) { dot.classList.add("on"); place(dot, S.dotPos, null); }
-  else dot.classList.remove("on");
+  dot.classList.remove("on");
+  const st = S.P.stops[S.i];
+  if (S.dotPos) { couple.className = "couple on walk"; place(couple, S.dotPos, null); }
+  else if ((S.mode === "orbit" || S.mode === "free") && st) { couple.className = "couple on stand"; place(couple, cart(st.ll[0], st.ll[1], hOf(st.k)), null); }
+  else couple.className = "couple";
 }
 
 // (pin heights come from one sampleHeightMostDetailed call per day: no picking in the render loop)
