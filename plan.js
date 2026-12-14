@@ -397,6 +397,8 @@ function reportError(e) {
 }
 function tickInner() {
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  // while the camera travels, ask for coarser tiles: less work per frame, smoother motion; full detail on arrival
+  if (tileset) { const moving = S.mode === "fly"; if (moving !== S.wasMoving) { S.wasMoving = moving; tileset.maximumScreenSpaceError = (SLOWNET ? 40 : 24) * (moving ? 1.8 : 1); } }
   const t = now / 1000;
   routePrims.forEach((l) => l.forEach((r) => (r.mat.uniforms.time = t)));
   if (S.mode === "fly" && S.flight && S.flight.chase) {
@@ -522,9 +524,12 @@ function chaseTick(now) {
   const pc = cart(lp[0], lp[1], hh);
   const hd = su < 0.999 ? bearing([lp[0], lp[1]], [la[0], la[1]]) : f.ch ? f.ch.h : lp[2];
   // smoothed heading of the chase camera
-  if (!f.ch) f.ch = { h: f.startPose.h };
-  f.ch.h = angLerp(f.ch.h, hd, 0.035);
-  const chase = { c: pc, h: f.ch.h, p: L.len > 3000 ? -0.6 : -0.36, r: Math.min(1400, 210 + L.len * 0.03) };
+  // smooth heading and target by time, not by frame: same glide at 20 or 60 fps, corners get rounded off
+  const dt = f.lt ? Math.min(0.1, (now - f.lt) / 1000) : 0; f.lt = now;
+  if (!f.ch) f.ch = { h: f.startPose.h, c: C.Cartesian3.clone(pc) };
+  f.ch.h = angLerp(f.ch.h, hd, 1 - Math.exp(-dt * 1.6));
+  C.Cartesian3.lerp(f.ch.c, pc, 1 - Math.exp(-dt * 3.5), f.ch.c);
+  const chase = { c: f.ch.c, h: f.ch.h, p: L.len > 3000 ? -0.6 : -0.36, r: Math.min(1400, 210 + L.len * 0.03) };
   const w1 = smooth(T / 0.2), w2 = smooth((T - 0.8) / 0.2);
   const A = f.startPose, B = f.endPose;
   const mix = (P, Q, w) => ({ c: C.Cartesian3.lerp(P.c, Q.c, w, new C.Cartesian3()), h: angLerp(P.h, Q.h, w), p: P.p + (Q.p - P.p) * w, r: P.r + (Q.r - P.r) * w });
@@ -566,7 +571,7 @@ async function streetView() {
   const p = Math.max(0.15, Math.min(0.8, Math.atan2(top - eye, d) * 0.85));
   const pos = cart(best.c[0], best.c[1], eye);
   freeCam();
-  camera.flyTo({ destination: pos, orientation: { heading: h, pitch: p, roll: 0 }, duration: 4.2, easingFunction: C.EasingFunction.QUARTIC_IN_OUT,
+  camera.flyTo({ destination: pos, orientation: { heading: h, pitch: p, roll: 0 }, duration: 4.2, easingFunction: C.EasingFunction.CUBIC_IN_OUT,
     complete: () => { if (S.mode === "street" && S.street) { Object.assign(S.street, { ready: true, pos, h, p }); } } });
   if (!streetBtn) {
     streetBtn = document.createElement("button");
@@ -582,7 +587,7 @@ function leaveStreet() {
   const i = S.i, v = stopView(i);
   exitStreetUI();
   S.mode = "fly"; S.flight = { t0: performance.now(), ms: 3500 }; S.back = true;
-  camera.flyToBoundingSphere(new C.BoundingSphere(v.center, 1), { offset: new C.HeadingPitchRange(v.h - 0.35, v.p, v.r * 1.35), duration: 3.5, easingFunction: C.EasingFunction.QUARTIC_IN_OUT, complete: () => arrive(i, v) });
+  camera.flyToBoundingSphere(new C.BoundingSphere(v.center, 1), { offset: new C.HeadingPitchRange(v.h - 0.35, v.p, v.r * 1.35), duration: 3.5, easingFunction: C.EasingFunction.CUBIC_IN_OUT, complete: () => arrive(i, v) });
 }
 function toggleStreet() { if (S.mode === "street") leaveStreet(); else if (S.mode === "orbit" || S.mode === "free") streetView(); }
 
@@ -774,7 +779,7 @@ function want(i, now) {
 }
 setInterval(() => {
   if (VIEW !== "3d" || !S.P || !viewer || wantI === S.i && S.mode !== "idle") return;
-  if (performance.now() - wantT < 280) return; // still scrolling
+  if (performance.now() - wantT < 450) return; // still scrolling
   if (S.mode === "fly" && S.flight && S.flight.chase && wantI === S.i) return;
   if (S.playing && wantI !== S.i) setPlaying(false);
   if (wantI !== S.i || S.mode === "idle") goTo(wantI);
